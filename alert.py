@@ -1,0 +1,69 @@
+import json
+import os
+import re
+import smtplib
+import ssl
+import sys
+from email.message import EmailMessage
+from pathlib import Path
+from urllib.parse import urlencode
+from urllib.request import urlopen
+
+STATE = Path(__file__).with_name('seen.json')
+
+
+def matches(title):
+    return bool(re.search(r'\bdata\b|дата|өгөгд', title, re.I) and
+                re.search(r'\banalyst\b|\bscientist\b|\bengineer(?:ing)?\b|аналитик|шинжээч|инженер', title, re.I))
+
+
+def fetch_jobs(open_url=urlopen):
+    jobs = {}
+    # shortcut: search terms cover data roles only, add terms if Zangia uses new titles.
+    for term in ('data', 'дата', 'өгөгд'):
+        page, pages = 1, 1
+        while page <= pages:
+            url = 'https://hr-api.zangia.mn/api/job/public/list/search?' + urlencode({'search': term, 'page': page})
+            with open_url(url, timeout=15) as response:
+                result = json.load(response)
+            if not isinstance(result.get('data'), list) or not isinstance(result.get('totalPages'), int):
+                raise ValueError('Zangia search response changed')
+            pages = result['totalPages']
+            for job in result['data']:
+                if not job.get('code') or not job.get('title'):
+                    raise ValueError('Zangia search listing changed')
+                jobs[job['code']] = job
+            page += 1
+    if not jobs:
+        raise ValueError('Zangia search returned no data listings')
+    return jobs
+
+
+def send_email(jobs, test=False):
+    recipient = os.environ['ALERT_EMAIL']
+    message = EmailMessage()
+    message['From'] = recipient
+    message['To'] = recipient
+    message['Subject'] = 'Zangia cloud alert test' if test else f'New data jobs: {len(jobs)}'
+    message.set_content('Cloud email delivery is ready.' if test else '\n\n'.join(f"{job['title']}\nhttps://www.zangia.mn/job/{job['code']}" for job in jobs))
+    with smtplib.SMTP('smtp.gmail.com', 587, timeout=30) as smtp:
+        smtp.starttls(context=ssl.create_default_context())
+        smtp.login(recipient, os.environ['GMAIL_APP_PASSWORD'])
+        smtp.send_message(message)
+
+
+def main(fetch=fetch_jobs, send=send_email, state=STATE):
+    jobs = fetch()
+    previous = set(json.loads(state.read_text(encoding='utf-8'))) if state.exists() else None
+    fresh = [] if previous is None else [job for code, job in jobs.items() if code not in previous and matches(job['title'])]
+    if fresh:
+        send(fresh)
+    state.write_text(json.dumps(sorted((previous or set()) | jobs.keys())), encoding='utf-8')
+    print(f'{len(fresh)} new matching jobs; {len(jobs)} listings checked')
+
+
+if __name__ == '__main__':
+    if '--test-email' in sys.argv:
+        send_email([], test=True)
+    else:
+        main()
