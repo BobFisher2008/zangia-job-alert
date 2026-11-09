@@ -13,14 +13,25 @@ STATE = Path(__file__).with_name('seen.json')
 
 
 def matches(title):
-    return bool(re.search(r'\bdata\b|дата|өгөгд', title, re.I) and
-                re.search(r'\banalyst\b|\bscientist\b|\bengineer(?:ing)?\b|аналитик|шинжээч|инженер', title, re.I))
+    def has(pattern):
+        return re.search(pattern, title, re.I)
+
+    data = has(r'\bdata\b|дата|өгөгд')
+    analyst = has(r'\banalyst\b|аналист|аналитик|шинжээч')
+    if data and (analyst or has(r'\bscientist\b|\bengineer(?:ing)?\b|сайнтист|инженер')):
+        return True
+    if analyst and has(r'\bfinanc|\brisk\b|санхүү|эрсдэл|эрсдл'):
+        return True
+    # Tech architects only: bare "Архитектор" listings on Zangia are building design jobs.
+    return bool(has(r'\barchitect\b|архитект(?:ор)?\b') and
+                (data or has(r'\b(?:cloud|enterprise|solutions?|software|application|system|security|it)\b'
+                             r'|клауд|аппликэйшн|шийдл|систем|програм|мэдээллийн технологи')))
 
 
 def fetch_jobs(open_url=urlopen):
     jobs = {}
-    # shortcut: search terms cover data roles only, add terms if Zangia uses new titles.
-    for term in ('data', 'дата', 'өгөгд'):
+    # Zangia searches full listing text by whole word, so search every role word matches() needs in a title.
+    for term in ('data', 'дата', 'өгөгд', 'analyst', 'аналист', 'шинжээч', 'architect', 'архитект', 'архитектор'):
         page, pages = 1, 1
         while page <= pages:
             url = 'https://hr-api.zangia.mn/api/job/public/list/search?' + urlencode({'search': term, 'page': page})

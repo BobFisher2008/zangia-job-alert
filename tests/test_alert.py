@@ -10,9 +10,16 @@ from alert import main, matches  # noqa: E402
 
 class AlertTests(unittest.TestCase):
     def test_title_matches(self):
-        for title in ('Data Analyst', 'Data Scientist', 'Data Engineer', 'Өгөгдлийн шинжээч', 'Дата инженер'):
+        for title in ('Data Analyst', 'Data Scientist', 'Data Engineer', 'Өгөгдлийн шинжээч', 'Дата инженер',
+                      'ДАТА АНАЛИСТ /МОБИНЕТ/', 'Дата сайнтист',
+                      'Data Architect', 'Дата архитект', 'Клауд архитектор/Cloud architect',
+                      'Байгууллагын архитектор /Enterprise architect', 'Ахлах бизнес, аппликэйшн архитект',
+                      'Senior Financial Analyst', 'Санхүүгийн шинжээч', 'Санхүү, шинжилгээний аналист',
+                      'Credit Risk Analyst', 'ЗЭЭЛИЙН ЭРСДЭЛИЙН ШИНЖЭЭЧ', 'Зээлийн багцын эрсдлийн шинжээч'):
             self.assertTrue(matches(title), title)
-        for title in ('Mechanical Engineer', 'Financial Analyst', 'Data Entry Clerk'):
+        for title in ('Mechanical Engineer', 'Data Entry Clerk', 'Business Analyst', 'БОРЛУУЛАЛТЫН АНАЛИСТ',
+                      'Архитектор Revit', 'Ахлах архитектур', 'Architect',
+                      'Санхүүгийн менежер', 'Эрсдэлийн мэргэжилтэн', 'HSE and High-Risk Trainer'):
             self.assertFalse(matches(title), title)
 
     def test_baseline_and_retry(self):
