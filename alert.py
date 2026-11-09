@@ -20,7 +20,8 @@ def matches(title):
     analyst = has(r'\banalyst\b|аналист|аналитик|шинжээч')
     if data and (analyst or has(r'\bscientist\b|\bengineer(?:ing)?\b|сайнтист|инженер')):
         return True
-    if analyst and has(r'\bfinanc|\brisk\b|санхүү|эрсдэл|эрсдл'):
+    if analyst and has(r'\bfinanc|\brisk\b|\binvest|\bportfolio|\bsecurities\b'
+                       r'|санхүү|эрсдэл|эрсдл|хөрөнгө оруулалт|портфолио|үнэт цаас'):
         return True
     # Tech architects only: bare "Архитектор" listings on Zangia are building design jobs.
     return bool(has(r'\barchitect\b|архитект(?:ор)?\b') and

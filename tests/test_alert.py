@@ -15,11 +15,14 @@ class AlertTests(unittest.TestCase):
                       'Data Architect', 'Дата архитект', 'Клауд архитектор/Cloud architect',
                       'Байгууллагын архитектор /Enterprise architect', 'Ахлах бизнес, аппликэйшн архитект',
                       'Senior Financial Analyst', 'Санхүүгийн шинжээч', 'Санхүү, шинжилгээний аналист',
-                      'Credit Risk Analyst', 'ЗЭЭЛИЙН ЭРСДЭЛИЙН ШИНЖЭЭЧ', 'Зээлийн багцын эрсдлийн шинжээч'):
+                      'Credit Risk Analyst', 'ЗЭЭЛИЙН ЭРСДЭЛИЙН ШИНЖЭЭЧ', 'Зээлийн багцын эрсдлийн шинжээч',
+                      'Investment Analyst', 'Хөрөнгө оруулалтын шинжээч', 'Портфолио аналист',
+                      'ҮНЭТ ЦААСНЫ ЗАХ ЗЭЭЛИЙН ШИНЖЭЭЧ'):
             self.assertTrue(matches(title), title)
         for title in ('Mechanical Engineer', 'Data Entry Clerk', 'Business Analyst', 'БОРЛУУЛАЛТЫН АНАЛИСТ',
                       'Архитектор Revit', 'Ахлах архитектур', 'Architect',
-                      'Санхүүгийн менежер', 'Эрсдэлийн мэргэжилтэн', 'HSE and High-Risk Trainer'):
+                      'Санхүүгийн менежер', 'Эрсдэлийн мэргэжилтэн', 'HSE and High-Risk Trainer',
+                      'Хөрөнгө оруулалтын менежер', 'Портфолио менежер'):
             self.assertFalse(matches(title), title)
 
     def test_baseline_and_retry(self):
