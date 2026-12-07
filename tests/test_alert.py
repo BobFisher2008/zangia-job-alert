@@ -25,6 +25,16 @@ class AlertTests(unittest.TestCase):
                       'Хөрөнгө оруулалтын менежер', 'Портфолио менежер'):
             self.assertFalse(matches(title), title)
 
+    def test_finance_planning_and_bi_roles(self):
+        for title in ('FP&A Analyst', 'Financial Planning Analyst', 'Business Performance Analyst',
+                      'BI Analyst', 'Business Intelligence Analyst', 'Treasury Analyst', 'Cash Management Analyst',
+                      'Inventory Analyst', 'Supply Chain Analyst', 'Demand Planning Analyst', 'Procurement Analyst',
+                      'Analytics Engineer', 'Санхүүгийн төлөвлөлтийн шинжээч'):
+            self.assertTrue(matches(title), title)
+        for title in ('FP&A Manager', 'Treasury Manager', 'Inventory Planner', 'Business Analyst',
+                      'Analytics Manager', 'Procurement Officer', 'AML Analyst'):
+            self.assertFalse(matches(title), title)
+
     def test_baseline_and_retry(self):
         with tempfile.TemporaryDirectory() as folder:
             state = Path(folder) / 'seen.json'

@@ -23,6 +23,13 @@ def matches(title):
     if analyst and has(r'\bfinanc|\brisk\b|\binvest|\bportfolio|\bsecurities\b'
                        r'|санхүү|эрсдэл|эрсдл|хөрөнгө оруулалт|портфолио|үнэт цаас'):
         return True
+    # Finance-planning, BI and inventory analyst roles (non-technical analysts in finance, retail, mining and fintech).
+    if analyst and has(r'\bfp\s*&\s*a\b|financial planning|санхүүгийн төлөвлөлт|\bbusiness performance\b'
+                       r'|\bbi\b|business intelligence|\btreasury\b|\bcash management\b|\binventory\b'
+                       r'|\bsupply chain\b|\bdemand planning\b|\bprocurement\b'):
+        return True
+    if has(r'\banalytics engineer'):
+        return True
     # Tech architects only: bare "Архитектор" listings on Zangia are building design jobs.
     return bool(has(r'\barchitect\b|архитект(?:ор)?\b') and
                 (data or has(r'\b(?:cloud|enterprise|solutions?|software|application|system|security|it)\b'
@@ -32,7 +39,8 @@ def matches(title):
 def fetch_jobs(open_url=urlopen):
     jobs = {}
     # Zangia searches full listing text by whole word, so search every role word matches() needs in a title.
-    for term in ('data', 'дата', 'өгөгд', 'analyst', 'аналист', 'шинжээч', 'architect', 'архитект', 'архитектор'):
+    for term in ('data', 'дата', 'өгөгд', 'analyst', 'аналист', 'шинжээч', 'architect', 'архитект', 'архитектор',
+                 'analytics', 'planning', 'inventory', 'treasury'):
         page, pages = 1, 1
         while page <= pages:
             url = 'https://hr-api.zangia.mn/api/job/public/list/search?' + urlencode({'search': term, 'page': page})
