@@ -1,11 +1,13 @@
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
 from sys import path
+from urllib.parse import parse_qs, urlparse
 
 path.insert(0, str(Path(__file__).resolve().parents[1]))
-from alert import main, matches  # noqa: E402
+from alert import fetch_jobs, main, matches  # noqa: E402
 
 
 class AlertTests(unittest.TestCase):
@@ -17,9 +19,9 @@ class AlertTests(unittest.TestCase):
                       'Senior Financial Analyst', 'Санхүүгийн шинжээч', 'Санхүү, шинжилгээний аналист',
                       'Credit Risk Analyst', 'ЗЭЭЛИЙН ЭРСДЭЛИЙН ШИНЖЭЭЧ', 'Зээлийн багцын эрсдлийн шинжээч',
                       'Investment Analyst', 'Хөрөнгө оруулалтын шинжээч', 'Портфолио аналист',
-                      'ҮНЭТ ЦААСНЫ ЗАХ ЗЭЭЛИЙН ШИНЖЭЭЧ'):
+                      'ҮНЭТ ЦААСНЫ ЗАХ ЗЭЭЛИЙН ШИНЖЭЭЧ', 'Business Analyst', 'БОРЛУУЛАЛТЫН АНАЛИСТ'):
             self.assertTrue(matches(title), title)
-        for title in ('Mechanical Engineer', 'Data Entry Clerk', 'Business Analyst', 'БОРЛУУЛАЛТЫН АНАЛИСТ',
+        for title in ('Mechanical Engineer', 'Data Entry Clerk',
                       'Архитектор Revit', 'Ахлах архитектур', 'Architect',
                       'Санхүүгийн менежер', 'Эрсдэлийн мэргэжилтэн', 'HSE and High-Risk Trainer',
                       'Хөрөнгө оруулалтын менежер', 'Портфолио менежер'):
@@ -31,9 +33,27 @@ class AlertTests(unittest.TestCase):
                       'Inventory Analyst', 'Supply Chain Analyst', 'Demand Planning Analyst', 'Procurement Analyst',
                       'Analytics Engineer', 'Санхүүгийн төлөвлөлтийн шинжээч'):
             self.assertTrue(matches(title), title)
-        for title in ('FP&A Manager', 'Treasury Manager', 'Inventory Planner', 'Business Analyst',
-                      'Analytics Manager', 'Procurement Officer', 'AML Analyst'):
+        for title in ('FP&A Manager', 'Treasury Manager', 'Inventory Planner',
+                      'Analytics Manager', 'Procurement Officer'):
             self.assertFalse(matches(title), title)
+
+    def test_ai_and_analyst_keywords(self):
+        for title in ('AI Analyst', 'AI Engineer', 'AI/ML Developer', 'Analyst', 'Sales Analyst'):
+            self.assertTrue(matches(title), title)
+        # "ai" must be a whole word, so these contain it only as part of another word.
+        for title in ('Hair Stylist', 'Chairman', 'Maintenance Technician', 'Mail Clerk'):
+            self.assertFalse(matches(title), title)
+
+    def test_search_covers_ai_titles(self):
+        searched = []
+
+        def fake_open(url, timeout):
+            term = parse_qs(urlparse(url).query)['search'][0]
+            searched.append(term)
+            return io.BytesIO(json.dumps({'data': [{'code': term, 'title': term}], 'totalPages': 1}).encode())
+
+        fetch_jobs(fake_open)
+        self.assertIn('ai', searched)
 
     def test_baseline_and_retry(self):
         with tempfile.TemporaryDirectory() as folder:

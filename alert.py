@@ -30,6 +30,9 @@ def matches(title):
         return True
     if has(r'\banalytics engineer'):
         return True
+    # "AI" and any analyst title alert on their own, so "AI analyst" is covered too.
+    if has(r'\bai\b') or analyst:
+        return True
     # Tech architects only: bare "Архитектор" listings on Zangia are building design jobs.
     return bool(has(r'\barchitect\b|архитект(?:ор)?\b') and
                 (data or has(r'\b(?:cloud|enterprise|solutions?|software|application|system|security|it)\b'
@@ -39,7 +42,7 @@ def matches(title):
 def fetch_jobs(open_url=urlopen):
     jobs = {}
     # Zangia searches full listing text by whole word, so search every role word matches() needs in a title.
-    for term in ('data', 'дата', 'өгөгд', 'analyst', 'аналист', 'шинжээч', 'architect', 'архитект', 'архитектор',
+    for term in ('ai', 'data', 'дата', 'өгөгд', 'analyst', 'аналист', 'шинжээч', 'architect', 'архитект', 'архитектор',
                  'analytics', 'planning', 'inventory', 'treasury'):
         page, pages = 1, 1
         while page <= pages:
